@@ -69,15 +69,14 @@ export const profileController = {
 
     // 2. Validação de E-mail
     if (hasEmail) {
-      // Aplica SOMENTE trim() sem toLowerCase (alinhado com o registro e login)
-      const trimmedEmail = body.email!.trim();
+      const normalizedEmail = body.email!.trim().toLowerCase();
 
-      if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+      if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
         throw new AppError('Formato de e-mail inválido', 400);
       }
 
       // Se o e-mail for diferente do atual, exige a senha atual e validação de rate limit
-      if (trimmedEmail !== user.email) {
+      if (normalizedEmail !== user.email) {
         if (!body.currentPassword) {
           throw new AppError('A senha atual é obrigatória para alterar o e-mail', 400);
         }
@@ -93,10 +92,10 @@ export const profileController = {
         // Senha correta: zera o contador
         passwordRateLimiter.recordSuccess(user.id);
 
-        // Checagem exata de duplicidade (como no registro)
+        // Checagem de duplicidade usando e-mail normalizado
         const emailExists = await prisma.user.findFirst({
           where: {
-            email: trimmedEmail,
+            email: normalizedEmail,
             NOT: { id: user.id }
           }
         });
@@ -105,7 +104,7 @@ export const profileController = {
           throw new AppError('E-mail já cadastrado por outra conta', 409);
         }
 
-        updateData.email = trimmedEmail;
+        updateData.email = normalizedEmail;
       }
     }
 

@@ -13,11 +13,13 @@ export const authController = {
       password: string;
     };
 
-    if (!name || !email || !password) {
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+    if (!name || !normalizedEmail || !password) {
       throw new AppError('Missing required fields', 400);
     }
 
-    const userExists = await prisma.user.findUnique({ where: { email } });
+    const userExists = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (userExists) {
       throw new AppError('Email already registered', 409);
     }
@@ -26,7 +28,7 @@ export const authController = {
     const passwordHash = await bcrypt.hash(password, salt);
 
     const newUser = await prisma.user.create({
-      data: { name, email, passwordHash, role: 'CUSTOMER' },
+      data: { name, email: normalizedEmail, passwordHash, role: 'CUSTOMER' },
       select: { id: true, name: true, email: true, role: true, createdAt: true }
     });
 
@@ -35,12 +37,13 @@ export const authController = {
 
   async login(request: FastifyRequest, reply: FastifyReply) {
     const { email, password } = request.body as { email: string; password: string };
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       throw new AppError('Email and password are required', 400);
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (!user || user.deletedAt) {
       throw new AppError('Invalid email or password', 401);
     }
