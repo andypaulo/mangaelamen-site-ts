@@ -53,7 +53,11 @@ export const authController = {
       throw new AppError('Invalid email or password', 401);
     }
 
-    const token = await reply.jwtSign({ id: user.id, role: user.role });
+    const token = await reply.jwtSign({
+      id: user.id,
+      role: user.role,
+      tokenVersion: user.tokenVersion,
+    });
 
     reply.setCookie('token', token, {
       path: '/',

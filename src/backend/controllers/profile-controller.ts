@@ -159,7 +159,10 @@ export const profileController = {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash }
+      data: {
+        passwordHash,
+        tokenVersion: { increment: 1 }
+      }
     });
 
     // Opção 1: Limpa o cookie de sessão para exigir login com a nova senha
