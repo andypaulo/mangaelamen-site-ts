@@ -2,31 +2,11 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import bcrypt from 'bcrypt';
 import { prisma } from '../config/database.js';
 import { AppError } from '../utils/app-error.js';
+import { getAuthenticatedUser } from '../utils/auth-helpers.js';
 import { passwordRateLimiter } from '../utils/password-rate-limit.js';
 
 // Regex para validação de formato de e-mail
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-async function getAuthenticatedUser(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      passwordHash: true,
-      role: true,
-      createdAt: true,
-      deletedAt: true
-    }
-  });
-
-  if (!user || user.deletedAt) {
-    throw new AppError('Unauthorized', 401);
-  }
-
-  return user;
-}
 
 export const profileController = {
   async getProfile(request: FastifyRequest, reply: FastifyReply) {
