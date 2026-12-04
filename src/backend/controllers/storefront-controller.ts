@@ -38,8 +38,39 @@ export const storefrontController = {
       include: { category: true }
     });
 
+    const productIds = products.map((p) => p.id);
+    const reviewStatsMap = new Map<number, { ratingAverage: number; reviewCount: number }>();
+
+    if (productIds.length > 0) {
+      const grouped = await prisma.review.groupBy({
+        by: ['productId'],
+        where: {
+          productId: { in: productIds },
+          isHidden: false,
+        },
+        _avg: { rating: true },
+        _count: { _all: true },
+      });
+
+      for (const row of grouped) {
+        reviewStatsMap.set(row.productId, {
+          ratingAverage: row._avg.rating ? Math.round(row._avg.rating * 10) / 10 : 0,
+          reviewCount: row._count._all,
+        });
+      }
+    }
+
+    const productsWithRatings = products.map((product) => {
+      const stats = reviewStatsMap.get(product.id);
+      return {
+        ...product,
+        ratingAverage: stats ? stats.ratingAverage : 0,
+        reviewCount: stats ? stats.reviewCount : 0,
+      };
+    });
+
     return reply.status(200).send({
-      products,
+      products: productsWithRatings,
       pagination: { currentPage, totalPages, totalProducts }
     });
   },

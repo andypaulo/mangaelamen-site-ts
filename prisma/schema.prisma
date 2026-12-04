@@ -22,6 +22,7 @@ model User {
   carts        Cart[]
   orders       Order[]
   addresses    Address[]
+  reviews      Review[]
 
   @@map("users")
 }
@@ -51,6 +52,7 @@ model Product {
   deletedAt   DateTime?   @map("deleted_at")
   cartItems   CartItem[]
   orderItems  OrderItem[]
+  reviews     Review[]
 
   @@map("products")
 }
@@ -141,4 +143,21 @@ model Address {
 
   @@index([userId])
   @@map("addresses")
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId Int      @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  isHidden  Boolean  @default(false) @map("is_hidden")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, productId])
+  @@index([productId, isHidden])
+  @@map("reviews")
 }

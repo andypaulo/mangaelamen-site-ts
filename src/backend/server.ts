@@ -16,6 +16,7 @@ import { categoryRoutes } from './routes/category-routes.js';
 import { orderRoutes } from './routes/order-routes.js';
 import { profileRoutes } from './routes/profile-routes.js';
 import { addressRoutes } from './routes/address-routes.js';
+import { reviewRoutes } from './routes/review-routes.js';
 
 const server = fastify({
   logger: true
@@ -69,6 +70,7 @@ server.register(categoryRoutes, { prefix: '/api' });
 server.register(orderRoutes, { prefix: '/api' });
 server.register(profileRoutes, { prefix: '/api' });
 server.register(addressRoutes, { prefix: '/api' });
+server.register(reviewRoutes, { prefix: '/api' });
 
 
 
