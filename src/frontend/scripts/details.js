@@ -23,14 +23,11 @@ async function loadProduct() {
   }
 
   try {
-    const response = await fetch(`/api/products/${productId}`);
+    const response = await fetch(`/api/storefront/products/${productId}`);
     if (!response.ok) throw new Error('Produto não encontrado');
     
     const data = await response.json();
 
-    // Tratativa de segurança: 
-    // Se 'data.product' existir (novo formato), usa ele. 
-    // Se não existir, assume que 'data' já é o próprio produto.
     const product = data.product || data;
     const relatedProducts = data.relatedProducts || [];
 
@@ -41,31 +38,30 @@ async function loadProduct() {
 
     document.getElementById('pageTitle').textContent = `${product.name} - Manga&Lamen`;
 
-    const image = resolveLocalImage(product.image);
-    document.getElementById('thumbnailImg').src = image;
-    document.getElementById('thumbnailImg').alt = product.name;
-    document.getElementById('mainImg').src = image;
-    document.getElementById('mainImg').alt = product.name;
+    renderGallery(product);
 
     document.getElementById('productName').textContent = product.name;
     document.getElementById('productPrice').textContent = `R$ ${formatLocalPrice(product.price)}`;
-    document.getElementById('productDescription').textContent = product.description;
-    document.getElementById('productFullDescription').textContent = product.description;
-    document.getElementById('productStock').innerHTML =
-      `<strong class="block text-white mb-1">Estoque disponível</strong>Quantidade: ${product.stock} unidade${product.stock !== 1 ? 's' : ''}`;
+    document.getElementById('productDescription').textContent = product.description || '';
+    document.getElementById('productFullDescription').textContent = product.description || '';
+
+    const stockEl = document.getElementById('productStock');
+    stockEl.textContent = '';
+    const stockTitle = document.createElement('strong');
+    stockTitle.className = 'block text-white mb-1';
+    stockTitle.textContent = 'Estoque disponível';
+    const stockQty = document.createTextNode(`Quantidade: ${product.stock} unidade${product.stock !== 1 ? 's' : ''}`);
+    stockEl.appendChild(stockTitle);
+    stockEl.appendChild(stockQty);
+
+    renderProductSpecs(product);
 
     document.getElementById('btnBuyNow').onclick = () => buyNow(product.id);
     document.getElementById('btnAddCart').onclick = () => addToCart(product.id);
 
     productContent.classList.remove('hidden');
 
-    // Renderiza os relacionados caso existam
-    if (relatedProducts.length > 0) {
-      renderRelatedProducts(relatedProducts);
-    } else if (product.categoryId) {
-      // Se a API ainda não devolve os relacionados juntos, podemos chamar uma função fallback ou esconder a seção
-      document.getElementById('relatedGrid').innerHTML = '<p class="text-[#aaa]">Nenhum produto relacionado no momento.</p>';
-    }
+    renderRelatedProducts(relatedProducts);
 
     initReviewsSection(product.id);
 
@@ -75,25 +71,196 @@ async function loadProduct() {
   }
 }
 
-function renderRelatedProducts(related) {
-  if (!related || related.length === 0) return;
+function renderGallery(product) {
+  const thumbContainer = document.getElementById('thumbnailList');
+  const mainImg = document.getElementById('mainImg');
+  if (!thumbContainer || !mainImg) return;
 
+  const extraUrls = Array.isArray(product.images) ? product.images.map((img) => img.url).filter(Boolean) : [];
+  const allRawImages = [product.image || 'sem-foto.jpg', ...extraUrls];
+
+  const resolvedImages = allRawImages.map(resolveLocalImage);
+  mainImg.src = resolvedImages[0];
+  mainImg.alt = product.name;
+
+  thumbContainer.textContent = '';
+  const buttons = [];
+
+  function selectImage(idx) {
+    mainImg.src = resolvedImages[idx];
+    buttons.forEach((btn, i) => {
+      const active = i === idx;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.className = active
+        ? 'p-0 bg-transparent border-2 border-accentblue rounded overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentblue'
+        : 'p-0 bg-transparent border-2 border-[#333] hover:border-accentblue rounded overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentblue';
+    });
+  }
+
+  resolvedImages.forEach((src, index) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `Ver imagem ${index + 1} de ${resolvedImages.length}`);
+    btn.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `${product.name} - imagem ${index + 1}`;
+    img.className = 'w-[70px] h-[95px] object-cover block';
+
+    btn.appendChild(img);
+    btn.addEventListener('click', () => selectImage(index));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = (index + 1) % buttons.length;
+        selectImage(next);
+        buttons[next].focus();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = (index - 1 + buttons.length) % buttons.length;
+        selectImage(prev);
+        buttons[prev].focus();
+      }
+    });
+
+    buttons.push(btn);
+    thumbContainer.appendChild(btn);
+  });
+
+  selectImage(0);
+}
+
+function renderProductSpecs(product) {
+  const section = document.getElementById('productSpecsSection');
+  const list = document.getElementById('productSpecsList');
+  const genresWrap = document.getElementById('productGenresWrap');
+  const genresList = document.getElementById('productGenresList');
+  if (!section || !list) return;
+
+  list.textContent = '';
+
+  const specs = [
+    { label: 'Autor', value: product.author },
+    { label: 'Editora', value: product.publisher },
+    { label: 'Série', value: product.seriesName },
+    { label: 'Volume', value: product.volume != null ? `Vol. ${product.volume}` : null },
+    { label: 'Ano de publicação', value: product.publicationYear != null ? String(product.publicationYear) : null },
+    { label: 'Páginas', value: product.pageCount != null ? `${product.pageCount} páginas` : null },
+    { label: 'Idioma', value: product.language },
+    { label: 'ISBN', value: product.isbn },
+  ].filter((item) => item.value !== null && item.value !== undefined && String(item.value).trim() !== '');
+
+  specs.forEach(({ label, value }) => {
+    const itemDiv = document.createElement('div');
+    itemDiv.className = 'bg-[#202020] border border-[#2a2a2a] rounded-xl px-4 py-3';
+
+    const dt = document.createElement('dt');
+    dt.className = 'text-xs font-semibold uppercase tracking-wider text-[#888] mb-1';
+    dt.textContent = label;
+
+    const dd = document.createElement('dd');
+    dd.className = 'text-sm font-medium text-white m-0 break-words';
+    dd.textContent = String(value);
+
+    itemDiv.appendChild(dt);
+    itemDiv.appendChild(dd);
+    list.appendChild(itemDiv);
+  });
+
+  const genres = Array.isArray(product.genres) ? product.genres.filter(Boolean) : [];
+  if (genresWrap && genresList) {
+    genresList.textContent = '';
+    if (genres.length > 0) {
+      genres.forEach((genre) => {
+        const tag = document.createElement('span');
+        tag.className = 'inline-block text-xs font-semibold px-3 py-1 rounded-full bg-[#202020] border border-[#333] text-[#DDDDDD]';
+        tag.textContent = genre;
+        genresList.appendChild(tag);
+      });
+      genresWrap.classList.remove('hidden');
+    } else {
+      genresWrap.classList.add('hidden');
+    }
+  }
+
+  if (specs.length > 0 || genres.length > 0) {
+    section.classList.remove('hidden');
+  } else {
+    section.classList.add('hidden');
+  }
+}
+
+function renderRelatedProducts(related) {
   const grid = document.getElementById('relatedGrid');
-  grid.innerHTML = related
-    .map(
-      (item) => `
-        <a href="/pages/details/details.html?id=${item.id}" class="no-underline text-inherit block">
-          <div class="bg-[#202020] border border-[#2a2a2a] rounded-lg overflow-hidden text-white max-w-[320px] mx-auto hover:border-accentblue transition-colors">
-            <img src="${resolveLocalImage(item.image)}" alt="${item.name}" class="w-full aspect-[2/3] object-cover h-[420px]" />
-            <div class="p-2.5">
-              <p class="text-[0.78rem] text-[#AAAAAA] mb-1 font-bold">${item.name}</p>
-              <p class="text-[0.95rem] font-semibold text-[#28a745] m-0">R$ ${formatLocalPrice(item.price)}</p>
-            </div>
-          </div>
-        </a>
-      `
-    )
-    .join('');
+  if (!grid) return;
+  grid.textContent = '';
+
+  if (!related || related.length === 0) {
+    const emptyMsg = document.createElement('p');
+    emptyMsg.className = 'text-[#aaa]';
+    emptyMsg.textContent = 'Nenhum produto relacionado no momento.';
+    grid.appendChild(emptyMsg);
+    return;
+  }
+
+  related.forEach((item) => {
+    const link = document.createElement('a');
+    link.href = `/pages/details/details.html?id=${item.id}`;
+    link.className = 'no-underline text-inherit block';
+
+    const card = document.createElement('div');
+    card.className = 'bg-[#202020] border border-[#2a2a2a] rounded-lg overflow-hidden text-white max-w-[320px] mx-auto hover:border-accentblue transition-colors h-full flex flex-col';
+
+    const img = document.createElement('img');
+    img.src = resolveLocalImage(item.image);
+    img.alt = item.name || 'Mangá';
+    img.className = 'w-full aspect-[2/3] object-cover h-[360px]';
+    card.appendChild(img);
+
+    const body = document.createElement('div');
+    body.className = 'p-3 flex flex-col gap-1 flex-1';
+
+    if (item.category?.name) {
+      const cat = document.createElement('span');
+      cat.className = 'text-[11px] font-semibold uppercase tracking-wider text-[#888]';
+      cat.textContent = item.category.name;
+      body.appendChild(cat);
+    }
+
+    const title = document.createElement('p');
+    title.className = 'text-sm text-white font-semibold m-0 line-clamp-2';
+    title.textContent = item.name;
+    body.appendChild(title);
+
+    const ratingRow = document.createElement('div');
+    ratingRow.className = 'text-xs text-[#AAAAAA] flex items-center gap-1';
+    if (Number(item.reviewCount) > 0) {
+      const star = document.createElement('span');
+      star.className = 'text-amber-400';
+      star.textContent = '★';
+      const avg = document.createElement('span');
+      avg.className = 'text-white font-semibold';
+      avg.textContent = Number(item.ratingAverage).toFixed(1).replace('.', ',');
+      const cnt = document.createElement('span');
+      cnt.textContent = `(${item.reviewCount})`;
+      ratingRow.appendChild(star);
+      ratingRow.appendChild(avg);
+      ratingRow.appendChild(cnt);
+    } else {
+      ratingRow.textContent = 'Sem avaliações';
+    }
+    body.appendChild(ratingRow);
+
+    const price = document.createElement('p');
+    price.className = 'text-[0.95rem] font-semibold text-[#28a745] mt-auto pt-1 m-0';
+    price.textContent = `R$ ${formatLocalPrice(item.price)}`;
+    body.appendChild(price);
+
+    card.appendChild(body);
+    link.appendChild(card);
+    grid.appendChild(link);
+  });
 }
 
 async function buyNow(productId) {
@@ -153,6 +320,7 @@ let isSubmittingReview = false;
 let isDeletingReview = false;
 let pendingDeleteReviewId = null;
 let activeProductIdForReviews = null;
+let myReviewId = null;
 
 function formatReviewDate(isoString) {
   try {
@@ -534,11 +702,13 @@ async function loadMyReviewState(productId) {
   try {
     const res = await fetch(`/api/storefront/products/${productId}/my-review`);
     if (res.status === 401) {
+      myReviewId = null;
       renderMyReviewArea(productId, { unauthenticated: true });
       return;
     }
     if (!res.ok) return;
     const data = await res.json();
+    myReviewId = data?.review?.id || null;
     renderMyReviewArea(productId, data);
   } catch (err) {
     console.error('Erro ao carregar elegibilidade de avaliação:', err);
@@ -572,12 +742,16 @@ async function loadPublicReviews(productId, page = 1, append = false) {
 
     if (!append && listEl) listEl.textContent = '';
 
+    const visibleItems = myReviewId
+      ? data.items.filter((item) => item.id !== myReviewId)
+      : data.items;
+
     if (data.items.length === 0 && !append) {
       if (statusEl) statusEl.textContent = 'Nenhuma avaliação ainda.';
     } else {
       if (statusEl) statusEl.textContent = '';
       if (listEl) {
-        data.items.forEach((item) => listEl.appendChild(buildReviewCard(item)));
+        visibleItems.forEach((item) => listEl.appendChild(buildReviewCard(item)));
       }
     }
 
@@ -598,10 +772,8 @@ async function loadPublicReviews(productId, page = 1, append = false) {
 }
 
 async function refreshReviews(productId) {
-  await Promise.all([
-    loadPublicReviews(productId, 1, false),
-    loadMyReviewState(productId),
-  ]);
+  await loadMyReviewState(productId);
+  await loadPublicReviews(productId, 1, false);
 }
 
 function initReviewsSection(productId) {
