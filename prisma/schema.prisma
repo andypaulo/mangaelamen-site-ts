@@ -45,16 +45,38 @@ model Product {
   price       Float
   stock       Int         @default(0)
   image       String      @default("sem-foto.jpg")
-  categoryId  Int         @map("category_id")
-  category    Category    @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime    @default(now()) @map("created_at")
-  updatedAt   DateTime    @updatedAt @map("updated_at")
-  deletedAt   DateTime?   @map("deleted_at")
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
-  reviews     Review[]
+  categoryId      Int            @map("category_id")
+  category        Category       @relation(fields: [categoryId], references: [id])
+  author          String?
+  publisher       String?
+  publicationYear Int?           @map("publication_year")
+  pageCount       Int?           @map("page_count")
+  language        String?
+  isbn            String?
+  volume          Int?
+  seriesName      String?        @map("series_name")
+  genres          String?
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  deletedAt       DateTime?      @map("deleted_at")
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+  reviews         Review[]
+  images          ProductImage[]
 
   @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId Int      @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([productId, position])
+  @@map("product_images")
 }
 
 model Cart {

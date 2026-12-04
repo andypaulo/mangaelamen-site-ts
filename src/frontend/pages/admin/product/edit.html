@@ -157,6 +157,77 @@
               ></textarea>
             </div>
 
+            <!-- Ficha Técnica Opcional -->
+            <div class="pt-4 border-t border-[#e8e4de] space-y-4">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[#666470]">Ficha Técnica (Opcional)</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1">
+                  <label for="author" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Autor</label>
+                  <input type="text" id="author" name="author" maxlength="80" placeholder="Ex: Tatsuki Fujimoto"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_author" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="publisher" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Editora</label>
+                  <input type="text" id="publisher" name="publisher" maxlength="80" placeholder="Ex: Panini"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_publisher" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2 flex flex-col gap-1">
+                  <label for="seriesName" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Série</label>
+                  <input type="text" id="seriesName" name="seriesName" maxlength="80" placeholder="Ex: Chainsaw Man"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_seriesName" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="volume" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Volume</label>
+                  <input type="number" id="volume" name="volume" min="1" max="999" step="1" placeholder="1"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_volume" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="flex flex-col gap-1">
+                  <label for="publicationYear" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Ano</label>
+                  <input type="number" id="publicationYear" name="publicationYear" min="1900" step="1" placeholder="2021"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_publicationYear" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="pageCount" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Páginas</label>
+                  <input type="number" id="pageCount" name="pageCount" min="1" max="5000" step="1" placeholder="192"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_pageCount" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="language" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Idioma</label>
+                  <input type="text" id="language" name="language" maxlength="30" placeholder="Português"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_language" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1">
+                  <label for="isbn" class="text-xs font-bold uppercase tracking-wider text-[#666470]">ISBN</label>
+                  <input type="text" id="isbn" name="isbn" maxlength="20" placeholder="978-6555123456"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_isbn" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="genres" class="text-xs font-bold uppercase tracking-wider text-[#666470]">Gêneros (até 5, por vírgula)</label>
+                  <input type="text" id="genres" name="genres" placeholder="Ação, Fantasia, Shonen"
+                         class="w-full bg-[#fbf9f5] border border-[#ded9d2] rounded-xl px-4 py-2.5 text-sm text-[#1c1c1f] focus:bg-white focus:outline-none focus:border-brandpink" />
+                  <p id="err_genres" class="hidden text-xs text-red-600 font-medium"></p>
+                </div>
+              </div>
+            </div>
+
           </div>
 
           <!-- Coluna Direita: Imagem e Pré-visualização -->
@@ -196,6 +267,24 @@
               <span class="text-xs text-[#8a8793] mt-3">
                 Proporção padrão 2:3 (mangá tankobon).
               </span>
+            </div>
+
+            <!-- Imagens Extras (até 4) -->
+            <div class="p-4 rounded-2xl bg-[#fbf9f5] border border-[#e8e4de] flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#666470]">Imagens Extras (até 4)</span>
+                <span id="extraImagesCount" class="text-xs font-semibold text-[#7c7a84]">0/4</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="extraImageInput" placeholder="https://... ou nome do arquivo"
+                       class="flex-1 bg-white border border-[#ded9d2] rounded-xl px-3 py-2 text-xs text-[#1c1c1f] focus:outline-none focus:border-brandpink" />
+                <button type="button" id="btnAddExtraImage"
+                        class="px-3 py-2 rounded-xl bg-[#111215] hover:bg-black disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+                  Adicionar
+                </button>
+              </div>
+              <p id="err_extraImages" class="hidden text-xs text-red-600 font-medium"></p>
+              <div id="extraImagesList" class="flex flex-col gap-2"></div>
             </div>
 
           </div>
