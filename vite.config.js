@@ -26,10 +26,17 @@ plugins: [
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'src/frontend/pages/homepage/index.html'),
+        vitrine: resolve(__dirname, 'src/frontend/pages/vitrine/index.html'),
+        details: resolve(__dirname, 'src/frontend/pages/details/details.html'),
+        cart: resolve(__dirname, 'src/frontend/pages/cart/cart.html'),
+        orders: resolve(__dirname, 'src/frontend/pages/orders/orders.html'),
         login: resolve(__dirname, 'src/frontend/pages/login/login.html'),
         profile: resolve(__dirname, 'src/frontend/pages/profile/profile.html'),
-        // Adicione outras páginas aqui conforme for criando, ex:
-        // contato: resolve(__dirname, 'frontend/pages/homepage/contato.html')
+        admin: resolve(__dirname, 'src/frontend/pages/admin/admin.html'),
+        adminOrders: resolve(__dirname, 'src/frontend/pages/admin/orders.html'),
+        adminReviews: resolve(__dirname, 'src/frontend/pages/admin/reviews.html'),
+        adminProductCreate: resolve(__dirname, 'src/frontend/pages/admin/product/create.html'),
+        adminProductEdit: resolve(__dirname, 'src/frontend/pages/admin/product/edit.html'),
       }
     }
   }
