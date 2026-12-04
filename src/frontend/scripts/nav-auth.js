@@ -112,7 +112,7 @@ document.addEventListener('layoutReady', async () => {
   if (container) {
     if (freshUser) {
       renderUserMenu(container, freshUser);
-    } else if (!cachedUser) {
+    } else {
       renderLoginButton(container);
     }
   }

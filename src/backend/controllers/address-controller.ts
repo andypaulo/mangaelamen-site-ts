@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { prisma } from '../config/database.js';
 import { AppError } from '../utils/app-error.js';
+import { getAuthenticatedUser } from '../utils/auth-helpers.js';
 
 const VALID_UFS = new Set([
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
@@ -41,22 +42,6 @@ async function withUserAddressLock<T>(userId: string, fn: () => Promise<T>): Pro
       userLocks.delete(userId);
     }
   }
-}
-
-async function getAuthenticatedUser(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      deletedAt: true,
-    },
-  });
-
-  if (!user || user.deletedAt) {
-    throw new AppError('Unauthorized', 401);
-  }
-
-  return user;
 }
 
 interface AddressInput {
