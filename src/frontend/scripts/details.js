@@ -43,7 +43,6 @@ async function loadProduct() {
     document.getElementById('productName').textContent = product.name;
     document.getElementById('productPrice').textContent = `R$ ${formatLocalPrice(product.price)}`;
     document.getElementById('productDescription').textContent = product.description || '';
-    document.getElementById('productFullDescription').textContent = product.description || '';
 
     const stockEl = document.getElementById('productStock');
     stockEl.textContent = '';
