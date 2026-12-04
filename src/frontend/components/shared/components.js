@@ -126,6 +126,16 @@ export function ProductCard(item) {
     ? `<div class="absolute top-3 left-3 z-10">${Badge({ label: 'Esgotado', variant: 'danger-solid' })}</div>`
     : '';
 
+  const reviewCount = Number(item.reviewCount || 0);
+  const ratingAverage = Number(item.ratingAverage || 0);
+  const ratingHtml = reviewCount > 0
+    ? `<div class="flex items-center gap-1.5 text-xs text-[#5c5b64] mb-2">
+         <span class="text-amber-500 font-bold" aria-hidden="true">★</span>
+         <span class="font-semibold text-[#111215]">${ratingAverage.toFixed(1).replace('.', ',')}</span>
+         <span>(${reviewCount})</span>
+       </div>`
+    : `<div class="text-xs text-[#8a8793] mb-2">Sem avaliações</div>`;
+
   const buttons = isSoldOut
     ? Button({ label: 'Indisponível', variant: 'outline', fullWidth: true, disabled: true, extraClass: 'rounded-xl' })
     : `${Button({ label: 'Comprar Agora', variant: 'secondary', fullWidth: true, extraClass: 'rounded-xl active:scale-[0.98]', attrs: `data-action="buy" data-id="${item.id}"` })}
@@ -155,6 +165,7 @@ export function ProductCard(item) {
           <p class="text-xs text-[#7c7a84] mb-3 line-clamp-2 leading-relaxed">
             ${item.description ?? ''}
           </p>
+          ${ratingHtml}
           <div class="mt-auto pt-2">
             <span class="text-[11px] font-semibold text-[#8a8793] uppercase tracking-wide block">Preço</span>
             <h4 class="text-brandpink font-extrabold text-xl font-poppins">R$ ${formattedPrice}</h4>

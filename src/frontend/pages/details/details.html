@@ -65,6 +65,27 @@
         <p id="productFullDescription" class="text-[0.95rem] text-[#AAAAAA] leading-[1.6]"></p>
       </div>
 
+      <section id="reviews" class="px-10 pb-10 border-t border-[#2a2a2a] pt-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-lg font-semibold text-white mb-1">Avaliações</h2>
+            <div id="reviewsSummary" class="flex items-center gap-2 text-sm text-[#AAAAAA]">
+              <span>Carregando avaliações...</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="myReviewArea" class="mb-6"></div>
+
+        <div id="reviewsStatus" class="text-sm text-[#AAAAAA] py-2"></div>
+        <div id="reviewsList" class="flex flex-col gap-3"></div>
+        <div id="reviewsPagination" class="mt-4 hidden">
+          <button type="button" id="btnLoadMoreReviews" class="px-4 py-2 rounded-lg bg-[#202020] border border-[#333] text-sm font-semibold text-white hover:border-accentblue cursor-pointer">
+            Ver mais
+          </button>
+        </div>
+      </section>
+
       <div class="px-10 pb-[60px] border-t border-[#2a2a2a] pt-8">
         <h2 class="text-base font-semibold text-white mb-5">Produtos relacionados</h2>
         <div id="relatedGrid" class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5"></div>
@@ -76,6 +97,18 @@
       <a href="/" class="text-accentblue underline">Voltar para a vitrine</a>
     </div>
   </main>
+
+  <div id="deleteReviewModal" role="dialog" aria-modal="true" aria-labelledby="deleteReviewModalTitle" class="hidden fixed inset-0 z-[1000] bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-[#202020] border border-[#333] rounded-2xl max-w-sm w-full p-6 text-white shadow-xl">
+      <h3 id="deleteReviewModalTitle" class="text-base font-bold mb-2">Excluir avaliação?</h3>
+      <p class="text-sm text-[#AAAAAA] mb-5">Esta ação é definitiva e sua avaliação será removida.</p>
+      <div id="deleteReviewModalError" role="alert" class="hidden text-xs text-red-400 mb-3"></div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btnCancelDeleteReview" class="px-4 py-2 rounded-lg bg-[#2a2a2a] hover:bg-[#333] text-sm font-semibold text-white cursor-pointer">Cancelar</button>
+        <button type="button" id="btnConfirmDeleteReview" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-semibold text-white cursor-pointer">Excluir</button>
+      </div>
+    </div>
+  </div>
 
   <div data-include="/components/layout/footer.html"></div>
 
