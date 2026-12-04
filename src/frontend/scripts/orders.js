@@ -201,10 +201,13 @@ function renderOrderCard(order) {
                 </div>
               </div>
 
-              <div class="text-right shrink-0">
+              <div class="text-right shrink-0 flex flex-col items-end gap-1">
                 <span class="font-semibold text-sm text-[#111215]">
                   R$ ${formatPrice(item.subtotal)}
                 </span>
+                ${order.status === 'DELIVERED' && item.productId
+                  ? `<a href="/pages/details/details.html?id=${item.productId}#reviews" class="text-xs font-semibold text-brandpink hover:underline no-underline">Avaliar</a>`
+                  : ''}
               </div>
             </div>
           `;

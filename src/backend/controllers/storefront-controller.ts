@@ -2,6 +2,40 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { prisma } from '../config/database.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { AppError } from '../utils/app-error.js';
+import { serializeProduct } from '../utils/product-helpers.js';
+
+async function attachReviewStats<T extends { id: number }>(items: T[]) {
+  const ids = items.map((p) => p.id);
+  const reviewStatsMap = new Map<number, { ratingAverage: number; reviewCount: number }>();
+
+  if (ids.length > 0) {
+    const grouped = await prisma.review.groupBy({
+      by: ['productId'],
+      where: {
+        productId: { in: ids },
+        isHidden: false,
+      },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+
+    for (const row of grouped) {
+      reviewStatsMap.set(row.productId, {
+        ratingAverage: row._avg.rating ? Math.round(row._avg.rating * 10) / 10 : 0,
+        reviewCount: row._count._all,
+      });
+    }
+  }
+
+  return items.map((item) => {
+    const stats = reviewStatsMap.get(item.id);
+    return {
+      ...item,
+      ratingAverage: stats ? stats.ratingAverage : 0,
+      reviewCount: stats ? stats.reviewCount : 0,
+    };
+  });
+}
 
 export const storefrontController = {
   async getProducts(request: FastifyRequest, reply: FastifyReply) {
@@ -35,11 +69,16 @@ export const storefrontController = {
       take: limit,
       skip: offset,
       orderBy: [{ stock: 'desc' }, { id: 'asc' }],
-      include: { category: true }
+      include: {
+        category: true,
+        images: { orderBy: { position: 'asc' } },
+      }
     });
 
+    const productsWithRatings = await attachReviewStats(products.map(serializeProduct));
+
     return reply.status(200).send({
-      products,
+      products: productsWithRatings,
       pagination: { currentPage, totalPages, totalProducts }
     });
   },
@@ -54,20 +93,85 @@ export const storefrontController = {
 
     const product = await prisma.product.findUnique({
       where: { id: productId },
-      include: { category: true }
+      include: {
+        category: true,
+        images: { orderBy: { position: 'asc' } },
+      }
     });
 
     if (!product || product.deletedAt) {
       throw new AppError('Product not found', 404);
     }
 
-    const relatedProducts = await prisma.product.findMany({
-      where: { categoryId: product.categoryId, id: { not: product.id }, deletedAt: null },
-      take: 4,
-      select: { id: true, name: true, price: true, image: true, categoryId: true }
-    });
+    const seenIds = new Set<number>([product.id]);
+    const relatedCandidates: Array<{
+      id: number;
+      name: string;
+      description: string;
+      price: number;
+      stock: number;
+      image: string;
+      categoryId: number;
+      category: { id: number; name: string; slug: string };
+    }> = [];
 
-    return reply.status(200).send({ product, relatedProducts });
+    const addCandidates = (rows: typeof relatedCandidates) => {
+      for (const row of rows) {
+        if (relatedCandidates.length >= 4) break;
+        if (!seenIds.has(row.id)) {
+          seenIds.add(row.id);
+          relatedCandidates.push(row);
+        }
+      }
+    };
+
+    const relatedSelect = {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      stock: true,
+      image: true,
+      categoryId: true,
+      category: { select: { id: true, name: true, slug: true } },
+    };
+
+    if (product.seriesName) {
+      const sameSeries = await prisma.product.findMany({
+        where: { seriesName: product.seriesName, id: { notIn: Array.from(seenIds) }, deletedAt: null },
+        orderBy: [{ volume: 'asc' }, { id: 'asc' }],
+        take: 4,
+        select: relatedSelect,
+      });
+      addCandidates(sameSeries);
+    }
+
+    if (relatedCandidates.length < 4 && product.author) {
+      const sameAuthor = await prisma.product.findMany({
+        where: { author: product.author, id: { notIn: Array.from(seenIds) }, deletedAt: null },
+        orderBy: { id: 'asc' },
+        take: 4 - relatedCandidates.length,
+        select: relatedSelect,
+      });
+      addCandidates(sameAuthor);
+    }
+
+    if (relatedCandidates.length < 4) {
+      const sameCategory = await prisma.product.findMany({
+        where: { categoryId: product.categoryId, id: { notIn: Array.from(seenIds) }, deletedAt: null },
+        orderBy: { id: 'asc' },
+        take: 4 - relatedCandidates.length,
+        select: relatedSelect,
+      });
+      addCandidates(sameCategory);
+    }
+
+    const relatedProducts = await attachReviewStats(relatedCandidates);
+
+    return reply.status(200).send({
+      product: serializeProduct(product),
+      relatedProducts,
+    });
   },
 
   async getSearchSuggestions(request: FastifyRequest, reply: FastifyReply) {
