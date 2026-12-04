@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="Sem imagem disponível">
+  <rect width="300" height="450" fill="#202020" />
+  <rect x="24" y="24" width="252" height="402" rx="12" fill="#141414" stroke="#333333" stroke-width="2" />
+  <text x="150" y="215" text-anchor="middle" fill="#888888" font-family="sans-serif" font-size="18" font-weight="600">Manga &amp; Lamen</text>
+  <text x="150" y="245" text-anchor="middle" fill="#666666" font-family="sans-serif" font-size="14">Sem capa disponível</text>
+</svg>

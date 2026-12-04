@@ -12,6 +12,7 @@
     "build:front": "tsc -p tsconfig.front.json && vite build",
     "start": "node dist/backend/server.js",
     "db:migrate": "prisma migrate dev",
+    "seed": "tsx prisma/seed.ts",
     "preview": "vite preview"
   },
   "keywords": [],
